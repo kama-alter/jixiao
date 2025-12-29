@@ -1,0 +1,3 @@
+openpyxl
+msoffcrypto-python
+pyinstaller
