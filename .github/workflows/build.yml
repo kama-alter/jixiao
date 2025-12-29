@@ -1,0 +1,37 @@
+name: 打包 macOS 可执行文件
+
+on:
+  push:
+    branches: [ "main" ]  # 当你向 main 分支提交代码时触发
+  workflow_dispatch:      # 允许手动触发
+
+jobs:
+  build:
+    runs-on: macos-latest  # 使用 GitHub 提供的 Mac 服务器
+
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v3
+
+    - name: 设置 Python 环境
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: 安装依赖
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+
+    - name: 使用 PyInstaller 打包
+      run: |
+        # --onefile: 只有一个文件
+        # --windowed: 运行程序时不打开黑色的终端窗口（GUI程序必备）
+        # --name: 程序名称
+        pyinstaller --onefile --windowed --name "教师绩效计算器" 绩效计算器.py
+
+    - name: 上传构建产物
+      uses: actions/upload-artifact@v4
+      with:
+        name: Teacher-Performance-Calculator-Mac
+        path: dist/教师绩效计算器.app  # 上传打包生成的 .app 文件夹
